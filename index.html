@@ -197,8 +197,16 @@ function renderStraps(live){
 function renderCart(){
   const c=load();$('cartCount').textContent=c?String(c.qty):'0';
 }
+const coHash=c=>c?'checkout/'+c.strap:'checkout';
 function route(){
-  const h=location.hash.replace('#','');
+  const raw=location.hash.replace('#','');
+  const parts=raw.split('/');const h=parts[0];
+  if(h==='checkout'){
+    const fromLink=STRAPS.find(x=>x.id===parts[1]);
+    if(fromLink){save({item:'field-38',strap:fromLink.id,qty:1})}
+    const c0=load();
+    if(raw!==coHash(c0))history.replaceState(null,'','#'+coHash(c0));
+  }
   const live=h==='drop'||h==='checkout';
   if(h==='checkout'){
     $('shop').style.display='none';$('checkout').style.display='block';
@@ -228,8 +236,8 @@ $('addBtn').addEventListener('click',()=>{
   $('addedText').textContent=`Field 38, ${s.name} strap, added to your cart.`;
   $('added').classList.add('show');
 });
-$('toCheckout').addEventListener('click',()=>{location.hash='checkout'});
-$('cartBtn').addEventListener('click',()=>{location.hash='checkout'});
+$('toCheckout').addEventListener('click',()=>{location.hash=coHash(load())});
+$('cartBtn').addEventListener('click',()=>{location.hash=coHash(load())});
 $('placeBtn').addEventListener('click',()=>{$('dlg').classList.add('show');$('dlgClose').focus()});
 $('dlgClose').addEventListener('click',()=>$('dlg').classList.remove('show'));
 $('resetBtn').addEventListener('click',()=>{save(null);$('added').classList.remove('show');location.hash='';route()});
